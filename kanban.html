@@ -3,8 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>任务看板 - 项目管理系统</title>
+    <title>TeamFlow 任务看板</title>
     <style>
+        /* ========== CSS 变量定义 ========== */
+        :root {
+            --primary-color: #4F46E5;        /* 效率蓝/强调紫 */
+            --primary-hover: #4338CA;
+            --secondary-color: #8B5CF6;     /* 紫色辅助 */
+            --bg-main: #F8FAFC;             /* 主背景浅灰白 */
+            --bg-card: #FFFFFF;             /* 卡片纯白 */
+            --bg-sidebar: #1E293B;          /* 侧边栏深色 */
+            --text-primary: #1E293B;        /* 主要文字 */
+            --text-secondary: #64748B;      /* 次要文字 */
+            --text-light: #94A3B8;          /* 浅色文字 */
+            --border-color: #E2E8F0;        /* 边框 */
+            --success-color: #10B981;       /* 成功绿色 */
+            --warning-color: #F59E0B;      /* 警告黄色 */
+            --danger-color: #EF4444;        /* 危险红色 */
+            --info-color: #3B82F6;          /* 信息蓝色 */
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --transition: all 0.2s ease;
+        }
+
+        /* ========== 全局重置 ========== */
         * {
             margin: 0;
             padding: 0;
@@ -13,27 +39,29 @@
 
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background-color: #f5f7fa;
-            color: #333;
-            overflow: hidden;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
         }
 
-        /* 整体布局容器 */
+        /* ========== 布局容器 ========== */
         .app-container {
             display: flex;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
         }
 
-        /* 侧边栏样式 */
+        /* ========== 侧边栏 ========== */
         .sidebar {
-            width: 240px;
-            background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+            width: 260px;
+            background: var(--bg-sidebar);
             color: white;
             display: flex;
             flex-direction: column;
-            transition: transform 0.3s ease;
+            position: fixed;
+            height: 100vh;
             z-index: 100;
+            transition: var(--transition);
         }
 
         .sidebar-header {
@@ -42,26 +70,27 @@
         }
 
         .logo {
+            font-size: 22px;
+            font-weight: 700;
             display: flex;
             align-items: center;
-            gap: 12px;
-            font-size: 18px;
-            font-weight: 600;
+            gap: 10px;
         }
 
         .logo-icon {
             width: 36px;
             height: 36px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: var(--radius-md);
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 18px;
         }
 
-        .nav-menu {
+        .sidebar-nav {
             flex: 1;
-            padding: 16px 0;
+            padding: 20px 12px;
             overflow-y: auto;
         }
 
@@ -70,11 +99,11 @@
         }
 
         .nav-section-title {
-            padding: 0 20px;
             font-size: 11px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #a0aec0;
+            letter-spacing: 1px;
+            color: var(--text-light);
+            padding: 0 12px;
             margin-bottom: 8px;
         }
 
@@ -82,28 +111,44 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 12px 20px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
             cursor: pointer;
-            transition: all 0.2s ease;
-            border-left: 3px solid transparent;
+            transition: var(--transition);
+            color: #CBD5E1;
+            text-decoration: none;
+            font-size: 14px;
         }
 
         .nav-item:hover {
-            background: rgba(255,255,255,0.05);
+            background: rgba(255,255,255,0.1);
+            color: white;
         }
 
         .nav-item.active {
-            background: rgba(102, 126, 234, 0.2);
-            border-left-color: #667eea;
-            color: #667eea;
+            background: var(--primary-color);
+            color: white;
         }
 
-        .nav-item.admin-only {
-            display: none;
+        .nav-item-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--danger-color);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
         }
 
         .sidebar-footer {
-            padding: 16px 20px;
+            padding: 20px;
             border-top: 1px solid rgba(255,255,255,0.1);
         }
 
@@ -114,10 +159,10 @@
         }
 
         .user-avatar {
-            width: 36px;
-            height: 36px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
             display: flex;
             align-items: center;
             justify-content: center;
@@ -131,78 +176,82 @@
 
         .user-name {
             font-size: 14px;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .user-role {
             font-size: 12px;
-            color: #a0aec0;
+            color: var(--text-light);
         }
 
-        .role-switch {
+        .role-switch-btn {
             margin-top: 12px;
+            width: 100%;
             padding: 8px 12px;
             background: rgba(255,255,255,0.1);
             border: none;
-            border-radius: 6px;
-            color: white;
-            cursor: pointer;
+            border-radius: var(--radius-sm);
+            color: #CBD5E1;
             font-size: 12px;
-            transition: all 0.2s;
-            width: 100%;
+            cursor: pointer;
+            transition: var(--transition);
         }
 
-        .role-switch:hover {
+        .role-switch-btn:hover {
             background: rgba(255,255,255,0.2);
         }
 
-        /* 主内容区域 */
+        /* ========== 主内容区 ========== */
         .main-content {
             flex: 1;
+            margin-left: 260px;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            min-height: 100vh;
         }
 
-        /* 顶部导航栏 */
-        .top-header {
-            background: white;
-            padding: 16px 24px;
-            border-bottom: 1px solid #e2e8f0;
+        /* ========== 顶部导航栏 ========== */
+        .topbar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 32px;
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 24px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
         }
 
         .search-box {
             flex: 1;
-            max-width: 400px;
+            max-width: 480px;
             position: relative;
         }
 
         .search-box input {
             width: 100%;
-            padding: 10px 16px 10px 40px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
+            padding: 10px 16px 10px 44px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
             font-size: 14px;
-            transition: all 0.2s;
-            background: #f7fafc;
+            outline: none;
+            transition: var(--transition);
+            background: var(--bg-main);
         }
 
         .search-box input:focus {
-            outline: none;
-            border-color: #667eea;
+            border-color: var(--primary-color);
             background: white;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
         }
 
-        .search-icon {
+        .search-box-icon {
             position: absolute;
-            left: 12px;
+            left: 14px;
             top: 50%;
             transform: translateY(-50%);
-            color: #a0aec0;
+            color: var(--text-light);
         }
 
         .filter-bar {
@@ -213,66 +262,107 @@
 
         .filter-select {
             padding: 8px 12px;
-            border: 1px solid #e2e8f0;
-            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
             font-size: 13px;
-            background: white;
+            outline: none;
             cursor: pointer;
+            background: white;
+            transition: var(--transition);
         }
 
         .filter-select:focus {
-            outline: none;
-            border-color: #667eea;
+            border-color: var(--primary-color);
         }
 
-        .btn-primary {
+        .btn {
             padding: 10px 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--radius-md);
             font-size: 14px;
             font-weight: 500;
             cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
+            transition: var(--transition);
+            display: inline-flex;
             align-items: center;
             gap: 8px;
         }
 
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
         .btn-primary:hover {
+            background: var(--primary-hover);
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            box-shadow: var(--shadow-md);
         }
 
-        .btn-primary.admin-only {
-            display: none;
+        .btn-secondary {
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
         }
 
-        /* 看板容器 */
-        .kanban-container {
+        .btn-secondary:hover {
+            background: var(--bg-main);
+            border-color: var(--text-light);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-radius: var(--radius-sm);
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-main);
+            color: var(--primary-color);
+        }
+
+        /* ========== 看板区域 ========== */
+        .board-container {
             flex: 1;
-            padding: 24px;
+            padding: 24px 32px;
             overflow-x: auto;
-            overflow-y: hidden;
         }
 
-        .kanban-boards {
+        .board-header {
             display: flex;
-            gap: 20px;
-            min-width: max-content;
-            height: 100%;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
         }
 
-        /* 看板列 */
-        .board-column {
-            min-width: 320px;
-            max-width: 360px;
-            background: #edf2f7;
-            border-radius: 12px;
+        .board-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .board-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .kanban-board {
+            display: flex;
+            gap: 24px;
+            min-width: max-content;
+        }
+
+        .kanban-column {
+            width: 340px;
+            min-width: 340px;
+            background: var(--bg-main);
+            border-radius: var(--radius-lg);
             display: flex;
             flex-direction: column;
-            height: 100%;
+            max-height: calc(100vh - 220px);
         }
 
         .column-header {
@@ -280,62 +370,73 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
         }
 
         .column-title {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-weight: 600;
+            gap: 10px;
             font-size: 15px;
+            font-weight: 600;
         }
 
+        .column-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .column-dot.todo { background: var(--text-light); }
+        .column-dot.in-progress { background: var(--warning-color); }
+        .column-dot.done { background: var(--success-color); }
+
         .column-count {
-            background: #cbd5e0;
-            padding: 2px 8px;
-            border-radius: 12px;
+            background: var(--border-color);
+            color: var(--text-secondary);
             font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 12px;
             font-weight: 500;
         }
 
-        .task-count {
-            padding: 2px 8px;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .todo .task-count { background: #fc8181; color: white; }
-        .in-progress .task-count { background: #f6ad55; color: white; }
-        .done .task-count { background: #68d391; color: white; }
-
-        .tasks-container {
+        .column-tasks {
             flex: 1;
-            padding: 0 12px 12px;
+            padding: 12px;
             overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
-        .tasks-container.drag-over {
-            background: rgba(102, 126, 234, 0.1);
-            border-radius: 8px;
+        .column-tasks::-webkit-scrollbar {
+            width: 6px;
         }
 
-        /* 任务卡片 */
+        .column-tasks::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .column-tasks::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        /* ========== 任务卡片 ========== */
         .task-card {
-            background: white;
-            border-radius: 10px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
             padding: 16px;
-            margin-bottom: 12px;
+            box-shadow: var(--shadow-sm);
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: var(--transition);
             border: 1px solid transparent;
-            position: relative;
         }
 
         .task-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
-            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-color);
         }
 
         .task-card.dragging {
@@ -343,33 +444,56 @@
             transform: rotate(3deg);
         }
 
-        .task-priority {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 100%;
-            border-radius: 10px 0 0 10px;
+        .task-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
         }
 
-        .priority-high { background: #fc8181; }
-        .priority-medium { background: #f6ad55; }
-        .priority-low { background: #63b3ed; }
+        .task-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
 
-        .task-content {
-            padding-left: 8px;
+        .task-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .task-tag.priority-high {
+            background: #FEE2E2;
+            color: var(--danger-color);
+        }
+
+        .task-tag.priority-medium {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+
+        .task-tag.priority-low {
+            background: #DBEAFE;
+            color: var(--info-color);
+        }
+
+        .task-tag.category {
+            background: #F3E8FF;
+            color: var(--secondary-color);
         }
 
         .task-title {
-            font-weight: 500;
             font-size: 14px;
+            font-weight: 600;
             margin-bottom: 8px;
-            line-height: 1.4;
+            color: var(--text-primary);
         }
 
         .task-description {
-            font-size: 12px;
-            color: #718096;
+            font-size: 13px;
+            color: var(--text-secondary);
             margin-bottom: 12px;
             display: -webkit-box;
             -webkit-line-clamp: 2;
@@ -377,137 +501,69 @@
             overflow: hidden;
         }
 
-        .task-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 12px;
-        }
-
-        .task-tag {
-            padding: 3px 8px;
-            border-radius: 4px;
-            font-size: 11px;
-            font-weight: 500;
-        }
-
-        .tag-design { background: #fef5f5; color: #e53e3e; }
-        .tag-development { background: #f0fff4; color: #38a169; }
-        .tag-marketing { background: #ebf8ff; color: #3182ce; }
-        .tag-research { background: #faf5ff; color: #805ad5; }
-
-        .task-footer {
+        .task-card-footer {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid var(--bg-main);
         }
 
-        .task-assignees {
+        .task-assignee {
             display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .assignee-avatar {
-            width: 24px;
-            height: 24px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
-            border: 2px solid white;
-            margin-left: -6px;
+            background: linear-gradient(135deg, #6366F1, #8B5CF6);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 10px;
-            font-weight: 600;
+            font-size: 11px;
             color: white;
+            font-weight: 600;
         }
 
-        .assignee-avatar:first-child {
-            margin-left: 0;
+        .assignee-name {
+            font-size: 12px;
+            color: var(--text-secondary);
         }
 
-        .task-due-date {
+        .task-due {
             display: flex;
             align-items: center;
             gap: 4px;
-            font-size: 11px;
-            color: #718096;
-        }
-
-        .task-due-date.overdue {
-            color: #fc8181;
-        }
-
-        /* Toast 提示 */
-        .toast-container {
-            position: fixed;
-            top: 24px;
-            right: 24px;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .toast {
-            padding: 14px 20px;
-            border-radius: 10px;
-            background: white;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            animation: toastIn 0.3s ease;
-            min-width: 280px;
-        }
-
-        @keyframes toastIn {
-            from {
-                opacity: 0;
-                transform: translateX(100px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .toast.success { border-left: 4px solid #68d391; }
-        .toast.error { border-left: 4px solid #fc8181; }
-        .toast.info { border-left: 4px solid #63b3ed; }
-
-        .toast-icon {
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             font-size: 12px;
+            color: var(--text-light);
         }
 
-        .toast.success .toast-icon { background: #c6f6d5; color: #38a169; }
-        .toast.error .toast-icon { background: #fed7d7; color: #e53e3e; }
-        .toast.info .toast-icon { background: #bee3f8; color: #3182ce; }
-
-        .toast-message {
-            flex: 1;
-            font-size: 14px;
+        .task-due.overdue {
+            color: var(--danger-color);
         }
 
-        /* 弹窗遮罩 */
+        .task-due.soon {
+            color: var(--warning-color);
+        }
+
+        /* ========== 模态框 ========== */
         .modal-overlay {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0,0,0,0.5);
+            background: rgba(0, 0, 0, 0.5);
             display: flex;
             align-items: center;
             justify-content: center;
-            z-index: 999;
+            z-index: 1000;
             opacity: 0;
             visibility: hidden;
-            transition: all 0.3s ease;
+            transition: var(--transition);
         }
 
         .modal-overlay.active {
@@ -517,47 +573,49 @@
 
         .modal {
             background: white;
-            border-radius: 16px;
+            border-radius: var(--radius-lg);
             width: 90%;
-            max-width: 600px;
+            max-width: 560px;
             max-height: 90vh;
             overflow-y: auto;
-            transform: scale(0.9) translateY(20px);
-            transition: all 0.3s ease;
+            transform: translateY(20px);
+            transition: var(--transition);
         }
 
         .modal-overlay.active .modal {
-            transform: scale(1) translateY(0);
+            transform: translateY(0);
         }
 
         .modal-header {
-            padding: 24px;
-            border-bottom: 1px solid #e2e8f0;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
 
         .modal-title {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 600;
         }
 
         .modal-close {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
+            width: 32px;
+            height: 32px;
             border: none;
-            background: #f7fafc;
+            background: transparent;
             cursor: pointer;
+            border-radius: var(--radius-sm);
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s;
+            color: var(--text-secondary);
+            transition: var(--transition);
         }
 
         .modal-close:hover {
-            background: #edf2f7;
+            background: var(--bg-main);
+            color: var(--text-primary);
         }
 
         .modal-body {
@@ -570,370 +628,402 @@
 
         .form-label {
             display: block;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 500;
+            color: var(--text-secondary);
             margin-bottom: 8px;
-            color: #4a5568;
         }
 
-        .form-input,
-        .form-textarea,
-        .form-select {
+        .form-input {
             width: 100%;
-            padding: 12px 16px;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
             font-size: 14px;
-            transition: all 0.2s;
-            background: #fafafa;
+            outline: none;
+            transition: var(--transition);
         }
 
-        .form-input:focus,
-        .form-textarea:focus,
-        .form-select:focus {
-            outline: none;
-            border-color: #667eea;
-            background: white;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        .form-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
         }
 
         .form-textarea {
-            resize: vertical;
             min-height: 100px;
+            resize: vertical;
         }
 
         .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
+            display: flex;
             gap: 16px;
         }
 
+        .form-row .form-group {
+            flex: 1;
+        }
+
         .modal-footer {
-            padding: 20px 24px;
-            border-top: 1px solid #e2e8f0;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
             display: flex;
             justify-content: flex-end;
             gap: 12px;
         }
 
-        .btn-secondary {
-            padding: 10px 20px;
-            background: #edf2f7;
-            color: #4a5568;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
+        .task-detail-section {
+            margin-bottom: 20px;
         }
 
-        .btn-secondary:hover {
-            background: #e2e8f0;
-        }
-
-        .btn-danger {
-            padding: 10px 20px;
-            background: #fc8181;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-danger:hover {
-            background: #f56565;
-        }
-
-        .btn-danger.admin-only {
-            display: none;
-        }
-
-        /* 任务详情弹窗样式 */
-        .detail-section {
-            margin-bottom: 24px;
-        }
-
-        .detail-label {
+        .task-detail-label {
             font-size: 12px;
+            color: var(--text-light);
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            color: #a0aec0;
             margin-bottom: 8px;
         }
 
-        .detail-value {
-            font-size: 15px;
-            line-height: 1.6;
+        .task-detail-value {
+            font-size: 14px;
+            color: var(--text-primary);
         }
 
-        .status-badges {
+        /* ========== Toast 提示 ========== */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 2000;
             display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 12px;
         }
 
-        .status-badge {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 13px;
+        .toast {
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 14px;
             font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: 2px solid transparent;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(120%);
+            transition: var(--transition);
         }
 
-        .status-badge.todo { background: #fed7d7; color: #c53030; }
-        .status-badge.in-progress { background: #feebc8; color: #c05621; }
-        .status-badge.done { background: #c6f6d5; color: #276749; }
-
-        .status-badge:hover {
-            transform: scale(1.05);
+        .toast.show {
+            transform: translateX(0);
         }
 
-        .status-badge.current {
-            border-color: #667eea;
-            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.3);
+        .toast.success {
+            background: var(--success-color);
         }
 
-        /* 响应式设计 */
-        @media (max-width: 1024px) {
+        .toast.error {
+            background: var(--danger-color);
+        }
+
+        .toast.info {
+            background: var(--info-color);
+        }
+
+        /* ========== 管理员专属 ========== */
+        .admin-only {
+            display: none;
+        }
+
+        .role-admin .admin-only {
+            display: block;
+        }
+
+        .role-admin .admin-only-inline {
+            display: inline-flex;
+        }
+
+        /* ========== 统计面板 ========== */
+        .stats-panel {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        /* ========== 动画 ========== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-10px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .task-card {
+            animation: fadeIn 0.3s ease;
+        }
+
+        .kanban-column {
+            animation: slideIn 0.3s ease;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 1400px) {
+            .kanban-column {
+                width: 300px;
+                min-width: 300px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
             .sidebar {
-                position: fixed;
-                left: 0;
-                top: 0;
-                height: 100%;
                 transform: translateX(-100%);
             }
-
-            .sidebar.open {
-                transform: translateX(0);
+            
+            .main-content {
+                margin-left: 0;
             }
-
-            .top-header {
-                padding: 12px 16px;
-                flex-wrap: wrap;
-            }
-
-            .search-box {
-                max-width: 100%;
-                order: 3;
-                flex-basis: 100%;
-            }
-
-            .kanban-container {
-                padding: 16px;
-            }
-
-            .board-column {
+            
+            .kanban-column {
+                width: 280px;
                 min-width: 280px;
             }
         }
 
-        @media (max-width: 640px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-
-            .modal {
-                width: 95%;
-                margin: 10px;
-            }
-
-            .filter-bar {
-                flex-wrap: wrap;
-            }
-        }
-
-        /* 滚动条美化 */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e0;
-            border-radius: 3px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: #a0aec0;
-        }
-
-        /* 管理员专属样式显示控制 */
-        .is-admin .admin-only {
-            display: flex !important;
-        }
-
-        .is-admin .btn-danger.admin-only {
-            display: inline-block !important;
-        }
-
-        /* 空状态提示 */
+        /* ========== 空状态 ========== */
         .empty-state {
             text-align: center;
             padding: 40px 20px;
-            color: #a0aec0;
+            color: var(--text-light);
         }
 
         .empty-state-icon {
             font-size: 48px;
-            margin-bottom: 12px;
+            margin-bottom: 16px;
             opacity: 0.5;
         }
 
         .empty-state-text {
             font-size: 14px;
         }
+
+        /* ========== 拖拽占位符 ========== */
+        .task-placeholder {
+            background: rgba(79, 70, 229, 0.1);
+            border: 2px dashed var(--primary-color);
+            border-radius: var(--radius-md);
+            min-height: 80px;
+            transition: var(--transition);
+        }
     </style>
 </head>
 <body>
-    <!-- Toast 容器 -->
-    <div class="toast-container" id="toastContainer"></div>
-
-    <!-- 主应用容器 -->
-    <div class="app-container" id="appContainer">
+    <div class="app-container" id="app">
         <!-- 侧边栏 -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <div class="logo">
                     <div class="logo-icon">📋</div>
-                    <span>TaskFlow</span>
+                    <span>TeamFlow</span>
                 </div>
             </div>
             
-            <nav class="nav-menu">
+            <nav class="sidebar-nav">
                 <div class="nav-section">
-                    <div class="nav-section-title">主菜单</div>
-                    <div class="nav-item active">
-                        <span>📊</span>
-                        <span>看板视图</span>
-                    </div>
-                    <div class="nav-item">
-                        <span>📁</span>
-                        <span>项目列表</span>
-                    </div>
-                    <div class="nav-item">
-                        <span>📅</span>
+                    <div class="nav-section-title">工作台</div>
+                    <a class="nav-item active" data-view="board">
+                        <span class="nav-item-icon">📊</span>
+                        <span>任务看板</span>
+                    </a>
+                    <a class="nav-item" data-view="calendar">
+                        <span class="nav-item-icon">📅</span>
                         <span>日历视图</span>
-                    </div>
+                    </a>
+                    <a class="nav-item" data-view="timeline">
+                        <span class="nav-item-icon">📈</span>
+                        <span>时间线</span>
+                    </a>
+                </div>
+                
+                <div class="nav-section admin-only">
+                    <div class="nav-section-title">管理</div>
+                    <a class="nav-item" data-view="projects">
+                        <span class="nav-item-icon">📁</span>
+                        <span>项目模板</span>
+                        <span class="nav-badge">3</span>
+                    </a>
+                    <a class="nav-item" data-view="team">
+                        <span class="nav-item-icon">👥</span>
+                        <span>团队成员</span>
+                    </a>
+                    <a class="nav-item" data-view="stats">
+                        <span class="nav-item-icon">📉</span>
+                        <span>团队统计</span>
+                    </a>
                 </div>
                 
                 <div class="nav-section">
-                    <div class="nav-section-title">管理功能</div>
-                    <div class="nav-item admin-only">
-                        <span>👥</span>
-                        <span>团队管理</span>
-                    </div>
-                    <div class="nav-item admin-only">
-                        <span>📈</span>
-                        <span>数据统计</span>
-                    </div>
-                    <div class="nav-item admin-only">
-                        <span>⚙️</span>
-                        <span>系统设置</span>
-                    </div>
+                    <div class="nav-section-title">个人</div>
+                    <a class="nav-item" data-view="my-tasks">
+                        <span class="nav-item-icon">✅</span>
+                        <span>我的任务</span>
+                        <span class="nav-badge">5</span>
+                    </a>
+                    <a class="nav-item" data-view="settings">
+                        <span class="nav-item-icon">⚙️</span>
+                        <span>设置</span>
+                    </a>
                 </div>
             </nav>
             
             <div class="sidebar-footer">
                 <div class="user-info">
-                    <div class="user-avatar" id="userAvatar">张</div>
+                    <div class="user-avatar" id="currentUserAvatar">张</div>
                     <div class="user-details">
-                        <div class="user-name" id="userName">张三</div>
-                        <div class="user-role" id="userRole">团队成员</div>
+                        <div class="user-name" id="currentUserName">张明</div>
+                        <div class="user-role" id="currentUserRole">团队成员</div>
                     </div>
                 </div>
-                <button class="role-switch" onclick="toggleRole()">
-                    切换为管理员
+                <button class="role-switch-btn" id="roleSwitchBtn" onclick="toggleRole()">
+                    切换为管理员视图
                 </button>
             </div>
         </aside>
 
         <!-- 主内容区 -->
         <main class="main-content">
-            <!-- 顶部导航 -->
-            <header class="top-header">
+            <!-- 顶部导航栏 -->
+            <header class="topbar">
                 <div class="search-box">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" id="searchInput" placeholder="搜索任务..." oninput="handleSearch(this.value)">
+                    <span class="search-box-icon">🔍</span>
+                    <input type="text" id="searchInput" placeholder="搜索任务名称..." oninput="handleSearch()">
                 </div>
                 
                 <div class="filter-bar">
-                    <select class="filter-select" id="assigneeFilter" onchange="applyFilters()">
-                        <option value="">所有负责人</option>
-                        <option value="张三">张三</option>
-                        <option value="李四">李四</option>
-                        <option value="王五">王五</option>
-                        <option value="赵六">赵六</option>
+                    <select class="filter-select" id="filterAssignee" onchange="handleFilter()">
+                        <option value="">全部成员</option>
+                        <option value="张明">张明</option>
+                        <option value="李华">李华</option>
+                        <option value="王芳">王芳</option>
+                        <option value="赵强">赵强</option>
                     </select>
                     
-                    <select class="filter-select" id="priorityFilter" onchange="applyFilters()">
-                        <option value="">所有优先级</option>
-                        <option value="high">高优先级</option>
-                        <option value="medium">中优先级</option>
-                        <option value="low">低优先级</option>
+                    <select class="filter-select" id="filterPriority" onchange="handleFilter()">
+                        <option value="">全部优先级</option>
+                        <option value="high">紧急</option>
+                        <option value="medium">重要</option>
+                        <option value="low">一般</option>
                     </select>
                 </div>
                 
-                <button class="btn-primary admin-only" onclick="openCreateModal()">
-                    <span>+</span>
-                    <span>新建任务</span>
+                <button class="btn btn-primary admin-only-inline" onclick="openNewTaskModal()">
+                    <span>+</span> 新建任务
                 </button>
             </header>
 
-            <!-- 看板区域 -->
-            <div class="kanban-container">
-                <div class="kanban-boards" id="kanbanBoards">
+            <!-- 看板容器 -->
+            <div class="board-container">
+                <!-- 管理员统计面板 -->
+                <div class="stats-panel admin-only" id="statsPanel">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value" id="statTotal">12</div>
+                            <div class="stat-label">总任务数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="statTodo">5</div>
+                            <div class="stat-label">待处理</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="statProgress">4</div>
+                            <div class="stat-label">进行中</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="statDone">3</div>
+                            <div class="stat-label">已完成</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 看板标题 -->
+                <div class="board-header">
+                    <h1 class="board-title">产品迭代 Sprint 12</h1>
+                    <div class="board-actions">
+                        <button class="btn btn-secondary">
+                            <span>📤</span> 导出
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kanban 看板 -->
+                <div class="kanban-board" id="kanbanBoard">
                     <!-- 待办列 -->
-                    <div class="board-column">
+                    <div class="kanban-column" id="todo-column" data-status="todo">
                         <div class="column-header">
                             <div class="column-title">
-                                <span class="task-count todo" id="todoCount">0</span>
+                                <span class="column-dot todo"></span>
                                 <span>待办</span>
+                                <span class="column-count" id="todo-count">0</span>
                             </div>
                         </div>
-                        <div class="tasks-container" id="todo-column" 
-                             ondragover="handleDragOver(event)" 
-                             ondrop="handleDrop(event, 'todo')"
-                             ondragleave="handleDragLeave(event)">
+                        <div class="column-tasks" id="todo-tasks" ondrop="drop(event)" ondragover="allowDrop(event)">
                         </div>
                     </div>
-
+                    
                     <!-- 进行中列 -->
-                    <div class="board-column">
+                    <div class="kanban-column" id="in-progress-column" data-status="in-progress">
                         <div class="column-header">
                             <div class="column-title">
-                                <span class="task-count in-progress" id="inProgressCount">0</span>
+                                <span class="column-dot in-progress"></span>
                                 <span>进行中</span>
+                                <span class="column-count" id="in-progress-count">0</span>
                             </div>
                         </div>
-                        <div class="tasks-container" id="in-progress-column"
-                             ondragover="handleDragOver(event)" 
-                             ondrop="handleDrop(event, 'in-progress')"
-                             ondragleave="handleDragLeave(event)">
+                        <div class="column-tasks" id="in-progress-tasks" ondrop="drop(event)" ondragover="allowDrop(event)">
                         </div>
                     </div>
-
+                    
                     <!-- 已完成列 -->
-                    <div class="board-column">
+                    <div class="kanban-column" id="done-column" data-status="done">
                         <div class="column-header">
                             <div class="column-title">
-                                <span class="task-count done" id="doneCount">0</span>
+                                <span class="column-dot done"></span>
                                 <span>已完成</span>
+                                <span class="column-count" id="done-count">0</span>
                             </div>
                         </div>
-                        <div class="tasks-container" id="done-column"
-                             ondragover="handleDragOver(event)" 
-                             ondrop="handleDrop(event, 'done')"
-                             ondragleave="handleDragLeave(event)">
+                        <div class="column-tasks" id="done-tasks" ondrop="drop(event)" ondragover="allowDrop(event)">
                         </div>
                     </div>
                 </div>
@@ -941,117 +1031,552 @@
         </main>
     </div>
 
-    <!-- 任务详情/编辑弹窗 -->
+    <!-- 任务详情/编辑模态框 -->
     <div class="modal-overlay" id="taskModal">
         <div class="modal">
             <div class="modal-header">
-                <div class="modal-title" id="modalTitle">任务详情</div>
+                <h2 class="modal-title" id="modalTitle">任务详情</h2>
                 <button class="modal-close" onclick="closeModal()">✕</button>
             </div>
             <div class="modal-body" id="modalBody">
                 <!-- 动态内容 -->
             </div>
             <div class="modal-footer" id="modalFooter">
-                <!-- 动态内容 -->
+                <!-- 动态按钮 -->
             </div>
         </div>
     </div>
 
+    <!-- 新建任务模态框 -->
+    <div class="modal-overlay" id="newTaskModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">新建任务</h2>
+                <button class="modal-close" onclick="closeNewTaskModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">任务标题 *</label>
+                    <input type="text" class="form-input" id="newTaskTitle" placeholder="输入任务标题">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">任务描述</label>
+                    <textarea class="form-input form-textarea" id="newTaskDesc" placeholder="输入任务描述"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">优先级</label>
+                        <select class="form-input" id="newTaskPriority">
+                            <option value="low">一般</option>
+                            <option value="medium">重要</option>
+                            <option value="high">紧急</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">分类</label>
+                        <select class="form-input" id="newTaskCategory">
+                            <option value="开发">开发</option>
+                            <option value="设计">设计</option>
+                            <option value="测试">测试</option>
+                            <option value="文档">文档</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">负责人</label>
+                        <select class="form-input" id="newTaskAssignee">
+                            <option value="张明">张明</option>
+                            <option value="李华">李华</option>
+                            <option value="王芳">王芳</option>
+                            <option value="赵强">赵强</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">截止日期</label>
+                        <input type="date" class="form-input" id="newTaskDueDate">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeNewTaskModal()">取消</button>
+                <button class="btn btn-primary" onclick="createTask()">创建任务</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
     <script>
-        // ==================== 数据定义 ====================
-        
-        // 当前用户角色
-        let currentRole = 'member'; // member 或 admin
-        
-        // 当前查看/编辑的任务ID
-        let currentTaskId = null;
-        
-        // 示例任务数据
+        // ========== 数据定义 ==========
+        // 任务数据
         let tasks = [
             {
                 id: 1,
-                title: '完成首页UI设计稿',
-                description: '根据最新的品牌规范设计新版首页，包含响应式布局和动效设计方案。需要与产品经理确认最终的交互逻辑。',
+                title: '用户登录页面设计',
+                description: '设计简洁现代的登录页面，包含第三方登录选项',
                 status: 'todo',
                 priority: 'high',
-                tags: ['design', 'marketing'],
-                assignees: ['张三', '李四'],
-                dueDate: '2026-04-25',
-                createdAt: '2026-04-18'
+                category: '设计',
+                assignee: '王芳',
+                dueDate: '2026-04-25'
             },
             {
                 id: 2,
-                title: '开发用户认证模块',
-                description: '实现JWT认证机制，包括登录、注册、密码重置功能。需要对接后端API接口。',
-                status: 'in-progress',
-                priority: 'high',
-                tags: ['development'],
-                assignees: ['王五'],
-                dueDate: '2026-04-22',
-                createdAt: '2026-04-17'
+                title: 'API接口文档编写',
+                description: '完成用户管理模块的RESTful API文档编写',
+                status: 'todo',
+                priority: 'medium',
+                category: '文档',
+                assignee: '张明',
+                dueDate: '2026-04-28'
             },
             {
                 id: 3,
-                title: '竞品分析报告',
-                description: '调研市场上主要竞争对手的功能特性和定价策略，形成分析报告供决策参考。',
-                status: 'done',
-                priority: 'medium',
-                tags: ['research'],
-                assignees: ['赵六'],
-                dueDate: '2026-04-20',
-                createdAt: '2026-04-15'
+                title: '数据库性能优化',
+                description: '优化用户查询索引，提升查询效率30%以上',
+                status: 'in-progress',
+                priority: 'high',
+                category: '开发',
+                assignee: '李华',
+                dueDate: '2026-04-22'
             },
             {
                 id: 4,
-                title: '数据库性能优化',
-                description: '针对慢查询进行优化，添加必要的索引，优化关联查询语句。预计提升50%查询速度。',
+                title: '单元测试覆盖',
+                description: '为核心业务逻辑添加单元测试，覆盖率达到80%',
                 status: 'in-progress',
                 priority: 'medium',
-                tags: ['development'],
-                assignees: ['王五', '张三'],
-                dueDate: '2026-04-28',
-                createdAt: '2026-04-19'
+                category: '测试',
+                assignee: '赵强',
+                dueDate: '2026-04-30'
             },
             {
                 id: 5,
-                title: '撰写产品使用文档',
-                description: '为新功能编写用户指南和API文档，包含示例代码和截图。',
-                status: 'todo',
+                title: '首页轮播图开发',
+                description: '实现响应式轮播图组件，支持触摸滑动',
+                status: 'in-progress',
                 priority: 'low',
-                tags: ['research'],
-                assignees: ['赵六'],
-                dueDate: '2026-05-05',
-                createdAt: '2026-04-20'
+                category: '开发',
+                assignee: '张明',
+                dueDate: '2026-04-26'
             },
             {
                 id: 6,
-                title: '移动端适配优化',
-                description: '优化移动端页面的展示效果和交互体验，修复iOS和Android上的兼容性问题。',
-                status: 'todo',
+                title: '用户反馈页面',
+                description: '收集用户反馈的表单页面开发',
+                status: 'done',
+                priority: 'low',
+                category: '开发',
+                assignee: '王芳',
+                dueDate: '2026-04-18'
+            },
+            {
+                id: 7,
+                title: '权限管理模块',
+                description: '基于RBAC的权限管理功能开发',
+                status: 'done',
+                priority: 'high',
+                category: '开发',
+                assignee: '李华',
+                dueDate: '2026-04-15'
+            },
+            {
+                id: 8,
+                title: '代码审查',
+                description: '完成上周代码的审查工作',
+                status: 'done',
                 priority: 'medium',
-                tags: ['design', 'development'],
-                assignees: ['李四'],
-                dueDate: '2026-04-30',
-                createdAt: '2026-04-19'
+                category: '测试',
+                assignee: '赵强',
+                dueDate: '2026-04-20'
             }
         ];
 
-        // 用户头像颜色映射
-        const userColors = {
-            '张三': { bg: '#667eea', initial: '张' },
-            '李四': { bg: '#764ba2', initial: '李' },
-            '王五': { bg: '#f093fb', initial: '王' },
-            '赵六': { bg: '#4facfe', initial: '赵' }
+        // 当前用户
+        let currentUser = {
+            name: '张明',
+            role: 'member' // member 或 admin
         };
 
-        // ==================== 工具函数 ====================
+        // ========== 初始化 ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            renderTasks();
+            updateStats();
+            setMinDate();
+        });
 
-        /**
-         * 显示Toast提示
-         * @param {string} message 提示消息
-         * @param {string} type 类型: success/error/info
-         */
-        function showToast(message, type = 'success') {
+        // 设置最小日期为今天
+        function setMinDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('newTaskDueDate').setAttribute('min', today);
+        }
+
+        // ========== 权限切换 ==========
+        function toggleRole() {
+            const app = document.getElementById('app');
+            const roleBtn = document.getElementById('roleSwitchBtn');
+            const userRole = document.getElementById('currentUserRole');
+            
+            if (currentUser.role === 'member') {
+                currentUser.role = 'admin';
+                app.classList.add('role-admin');
+                userRole.textContent = '项目管理员';
+                roleBtn.textContent = '切换为成员视图';
+                showToast('已切换到管理员视图', 'info');
+            } else {
+                currentUser.role = 'member';
+                app.classList.remove('role-admin');
+                userRole.textContent = '团队成员';
+                roleBtn.textContent = '切换为管理员视图';
+                showToast('已切换到成员视图', 'info');
+            }
+            
+            renderTasks();
+        }
+
+        // ========== 渲染任务 ==========
+        function renderTasks() {
+            // 清空所有列
+            document.getElementById('todo-tasks').innerHTML = '';
+            document.getElementById('in-progress-tasks').innerHTML = '';
+            document.getElementById('done-tasks').innerHTML = '';
+
+            // 获取筛选条件
+            const searchText = document.getElementById('searchInput').value.toLowerCase();
+            const filterAssignee = document.getElementById('filterAssignee').value;
+            const filterPriority = document.getElementById('filterPriority').value;
+
+            // 筛选任务
+            let filteredTasks = tasks.filter(task => {
+                const matchSearch = task.title.toLowerCase().includes(searchText) || 
+                                    task.description.toLowerCase().includes(searchText);
+                const matchAssignee = !filterAssignee || task.assignee === filterAssignee;
+                const matchPriority = !filterPriority || task.priority === filterPriority;
+                
+                // 成员只能看到分配给自己的任务
+                const matchUser = currentUser.role === 'member' ? task.assignee === currentUser.name : true;
+                
+                return matchSearch && matchAssignee && matchPriority && matchUser;
+            });
+
+            // 渲染到对应列
+            filteredTasks.forEach(task => {
+                const taskCard = createTaskCard(task);
+                const columnId = task.status + '-tasks';
+                document.getElementById(columnId).appendChild(taskCard);
+            });
+
+            // 更新计数
+            updateColumnCounts();
+        }
+
+        // 创建任务卡片
+        function createTaskCard(task) {
+            const card = document.createElement('div');
+            card.className = 'task-card';
+            card.draggable = true;
+            card.setAttribute('data-id', task.id);
+            card.setAttribute('data-status', task.status);
+            
+            // 拖拽事件
+            card.addEventListener('dragstart', drag);
+            card.addEventListener('dragend', dragEnd);
+            
+            // 点击查看详情
+            card.addEventListener('click', () => openTaskDetail(task.id));
+
+            // 获取优先级和分类标签
+            const priorityLabels = {
+                'high': '紧急',
+                'medium': '重要',
+                'low': '一般'
+            };
+
+            // 计算截止日期状态
+            const dueStatus = getDueStatus(task.dueDate);
+
+            card.innerHTML = `
+                <div class="task-card-header">
+                    <div class="task-tags">
+                        <span class="task-tag priority-${task.priority}">${priorityLabels[task.priority]}</span>
+                        <span class="task-tag category">${task.category}</span>
+                    </div>
+                </div>
+                <h3 class="task-title">${task.title}</h3>
+                <p class="task-description">${task.description}</p>
+                <div class="task-card-footer">
+                    <div class="task-assignee">
+                        <div class="assignee-avatar">${task.assignee.charAt(0)}</div>
+                        <span class="assignee-name">${task.assignee}</span>
+                    </div>
+                    <div class="task-due ${dueStatus.class}">
+                        <span>📅</span>
+                        <span>${formatDate(task.dueDate)}</span>
+                    </div>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // 获取截止日期状态
+        function getDueStatus(dueDate) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const due = new Date(dueDate);
+            due.setHours(0, 0, 0, 0);
+            
+            const diffDays = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+            
+            if (diffDays < 0) return { class: 'overdue', text: '已逾期' };
+            if (diffDays <= 2) return { class: 'soon', text: '即将到期' };
+            return { class: '', text: '正常' };
+        }
+
+        // 格式化日期
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return `${month}月${day}日`;
+        }
+
+        // 更新列计数
+        function updateColumnCounts() {
+            const todoTasks = tasks.filter(t => t.status === 'todo');
+            const progressTasks = tasks.filter(t => t.status === 'in-progress');
+            const doneTasks = tasks.filter(t => t.status === 'done');
+
+            document.getElementById('todo-count').textContent = todoTasks.length;
+            document.getElementById('in-progress-count').textContent = progressTasks.length;
+            document.getElementById('done-count').textContent = doneTasks.length;
+        }
+
+        // 更新统计面板
+        function updateStats() {
+            document.getElementById('statTotal').textContent = tasks.length;
+            document.getElementById('statTodo').textContent = tasks.filter(t => t.status === 'todo').length;
+            document.getElementById('statProgress').textContent = tasks.filter(t => t.status === 'in-progress').length;
+            document.getElementById('statDone').textContent = tasks.filter(t => t.status === 'done').length;
+        }
+
+        // ========== 搜索和筛选 ==========
+        function handleSearch() {
+            renderTasks();
+        }
+
+        function handleFilter() {
+            renderTasks();
+        }
+
+        // ========== 拖拽功能 ==========
+        let draggedTask = null;
+
+        function drag(event) {
+            draggedTask = event.target;
+            event.target.classList.add('dragging');
+            event.dataTransfer.setData('text/plain', event.target.getAttribute('data-id'));
+        }
+
+        function dragEnd(event) {
+            event.target.classList.remove('dragging');
+        }
+
+        function allowDrop(event) {
+            event.preventDefault();
+        }
+
+        function drop(event) {
+            event.preventDefault();
+            const taskId = parseInt(event.dataTransfer.getData('text/plain'));
+            const column = event.target.closest('.kanban-column');
+            
+            if (column && draggedTask) {
+                const newStatus = column.getAttribute('data-status');
+                const task = tasks.find(t => t.id === taskId);
+                
+                if (task && task.status !== newStatus) {
+                    task.status = newStatus;
+                    renderTasks();
+                    updateStats();
+                    showToast('任务状态已更新', 'success');
+                }
+            }
+        }
+
+        // ========== 任务详情模态框 ==========
+        function openTaskDetail(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const modal = document.getElementById('taskModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+            const modalFooter = document.getElementById('modalFooter');
+
+            const priorityLabels = {
+                'high': '紧急',
+                'medium': '重要',
+                'low': '一般'
+            };
+
+            const statusLabels = {
+                'todo': '待办',
+                'in-progress': '进行中',
+                'done': '已完成'
+            };
+
+            modalTitle.textContent = task.title;
+            
+            modalBody.innerHTML = `
+                <div class="task-detail-section">
+                    <div class="task-detail-label">描述</div>
+                    <div class="task-detail-value">${task.description}</div>
+                </div>
+                <div class="form-row">
+                    <div class="task-detail-section">
+                        <div class="task-detail-label">优先级</div>
+                        <div class="task-detail-value">
+                            <span class="task-tag priority-${task.priority}">${priorityLabels[task.priority]}</span>
+                        </div>
+                    </div>
+                    <div class="task-detail-section">
+                        <div class="task-detail-label">分类</div>
+                        <div class="task-detail-value">
+                            <span class="task-tag category">${task.category}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="task-detail-section">
+                        <div class="task-detail-label">负责人</div>
+                        <div class="task-detail-value">${task.assignee}</div>
+                    </div>
+                    <div class="task-detail-section">
+                        <div class="task-detail-label">状态</div>
+                        <div class="task-detail-value">${statusLabels[task.status]}</div>
+                    </div>
+                </div>
+                <div class="task-detail-section">
+                    <div class="task-detail-label">截止日期</div>
+                    <div class="task-detail-value">${task.dueDate}</div>
+                </div>
+            `;
+
+            // 根据权限显示不同按钮
+            const isAdmin = currentUser.role === 'admin';
+            const isOwner = task.assignee === currentUser.name;
+
+            let buttons = '';
+            
+            if (isAdmin || isOwner) {
+                // 状态切换按钮
+                if (task.status !== 'done') {
+                    buttons += `<button class="btn btn-primary" onclick="moveTask(${task.id})">标记为完成</button>`;
+                }
+                buttons += `<button class="btn btn-secondary" onclick="closeModal()">关闭</button>`;
+                
+                if (isAdmin) {
+                    buttons += `<button class="btn btn-secondary" style="color: var(--danger-color); border-color: var(--danger-color);" onclick="deleteTask(${task.id})">删除任务</button>`;
+                }
+            } else {
+                buttons = `<button class="btn btn-secondary" onclick="closeModal()">关闭</button>`;
+            }
+
+            modalFooter.innerHTML = buttons;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('taskModal').classList.remove('active');
+        }
+
+        // 移动任务状态
+        function moveTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                if (task.status === 'todo') {
+                    task.status = 'in-progress';
+                } else if (task.status === 'in-progress') {
+                    task.status = 'done';
+                }
+                renderTasks();
+                updateStats();
+                closeModal();
+                showToast('任务状态已更新', 'success');
+            }
+        }
+
+        // 删除任务（仅管理员）
+        function deleteTask(taskId) {
+            if (currentUser.role !== 'admin') {
+                showToast('只有管理员可以删除任务', 'error');
+                return;
+            }
+            
+            tasks = tasks.filter(t => t.id !== taskId);
+            renderTasks();
+            updateStats();
+            closeModal();
+            showToast('任务已删除', 'success');
+        }
+
+        // ========== 新建任务 ==========
+        function openNewTaskModal() {
+            document.getElementById('newTaskModal').classList.add('active');
+        }
+
+        function closeNewTaskModal() {
+            document.getElementById('newTaskModal').classList.remove('active');
+            // 清空表单
+            document.getElementById('newTaskTitle').value = '';
+            document.getElementById('newTaskDesc').value = '';
+            document.getElementById('newTaskPriority').value = 'low';
+            document.getElementById('newTaskCategory').value = '开发';
+            document.getElementById('newTaskAssignee').value = currentUser.name;
+            document.getElementById('newTaskDueDate').value = '';
+        }
+
+        function createTask() {
+            const title = document.getElementById('newTaskTitle').value.trim();
+            const description = document.getElementById('newTaskDesc').value.trim();
+            const priority = document.getElementById('newTaskPriority').value;
+            const category = document.getElementById('newTaskCategory').value;
+            const assignee = document.getElementById('newTaskAssignee').value;
+            const dueDate = document.getElementById('newTaskDueDate').value;
+
+            if (!title) {
+                showToast('请输入任务标题', 'error');
+                return;
+            }
+
+            if (!dueDate) {
+                showToast('请选择截止日期', 'error');
+                return;
+            }
+
+            const newTask = {
+                id: Date.now(),
+                title: title,
+                description: description || '暂无描述',
+                status: 'todo',
+                priority: priority,
+                category: category,
+                assignee: assignee,
+                dueDate: dueDate
+            };
+
+            tasks.push(newTask);
+            renderTasks();
+            updateStats();
+            closeNewTaskModal();
+            showToast('任务创建成功', 'success');
+        }
+
+        // ========== Toast 提示 ==========
+        function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             toast.className = `toast ${type}`;
@@ -1062,578 +1587,42 @@
                 info: 'ℹ'
             };
             
-            toast.innerHTML = `
-                <div class="toast-icon">${icons[type]}</div>
-                <div class="toast-message">${message}</div>
-            `;
-            
+            toast.innerHTML = `<span>${icons[type]}</span> ${message}`;
             container.appendChild(toast);
             
-            // 3秒后自动消失
+            // 动画显示
             setTimeout(() => {
-                toast.style.animation = 'toastIn 0.3s ease reverse';
-                setTimeout(() => toast.remove(), 300);
+                toast.classList.add('show');
+            }, 10);
+            
+            // 3秒后隐藏
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
             }, 3000);
         }
 
-        /**
-         * 检查日期是否过期
-         * @param {string} dateStr 日期字符串
-         * @returns {boolean}
-         */
-        function isOverdue(dateStr) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const dueDate = new Date(dateStr);
-            return dueDate < today;
-        }
-
-        /**
-         * 格式化日期显示
-         * @param {string} dateStr 日期字符串
-         * @returns {string}
-         */
-        function formatDate(dateStr) {
-            const date = new Date(dateStr);
-            const month = date.getMonth() + 1;
-            const day = date.getDate();
-            return `${month}月${day}日`;
-        }
-
-        // ==================== 权限控制 ====================
-
-        /**
-         * 切换用户角色
-         */
-        function toggleRole() {
-            const container = document.getElementById('appContainer');
-            const roleSwitch = document.querySelector('.role-switch');
-            const userRole = document.getElementById('userRole');
-            
-            if (currentRole === 'member') {
-                currentRole = 'admin';
-                container.classList.add('is-admin');
-                userRole.textContent = '项目管理员';
-                roleSwitch.textContent = '切换为团队成员';
-                showToast('已切换为管理员权限', 'success');
-            } else {
-                currentRole = 'member';
-                container.classList.remove('is-admin');
-                userRole.textContent = '团队成员';
-                roleSwitch.textContent = '切换为管理员';
-                showToast('已切换为成员权限', 'info');
-            }
-            
-            renderAllTasks();
-        }
-
-        /**
-         * 检查当前用户是否有权限操作任务
-         * @param {Object} task 任务对象
-         * @returns {boolean}
-         */
-        function canModifyTask(task) {
-            if (currentRole === 'admin') return true;
-            // 普通成员只能操作指派给自己的任务
-            const currentUser = document.getElementById('userName').textContent;
-            return task.assignees.includes(currentUser);
-        }
-
-        // ==================== 任务渲染 ====================
-
-        /**
-         * 渲染单个任务卡片
-         * @param {Object} task 任务对象
-         * @returns {string} HTML字符串
-         */
-        function renderTaskCard(task) {
-            const priorityClass = `priority-${task.priority}`;
-            const overdueClass = isOverdue(task.dueDate) && task.status !== 'done' ? 'overdue' : '';
-            const canMove = canModifyTask(task);
-            
-            const assigneeHtml = task.assignees.map(name => {
-                const user = userColors[name] || { bg: '#a0aec0', initial: name[0] };
-                return `<div class="assignee-avatar" style="background: ${user.bg}">${user.initial}</div>`;
-            }).join('');
-            
-            const tagsHtml = task.tags.map(tag => 
-                `<span class="task-tag tag-${tag}">${getTagName(tag)}</span>`
-            ).join('');
-            
-            return `
-                <div class="task-card" 
-                     draggable="${canMove}" 
-                     ondragstart="handleDragStart(event, ${task.id})"
-                     ondragend="handleDragEnd(event)"
-                     onclick="openTaskDetail(${task.id})"
-                     data-task-id="${task.id}">
-                    <div class="task-priority ${priorityClass}"></div>
-                    <div class="task-content">
-                        <div class="task-title">${task.title}</div>
-                        <div class="task-description">${task.description}</div>
-                        <div class="task-tags">${tagsHtml}</div>
-                        <div class="task-footer">
-                            <div class="task-assignees">${assigneeHtml}</div>
-                            <div class="task-due-date ${overdueClass}">
-                                📅 ${formatDate(task.dueDate)}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        /**
-         * 获取标签显示名称
-         * @param {string} tag 标签标识
-         * @returns {string}
-         */
-        function getTagName(tag) {
-            const names = {
-                'design': '设计',
-                'development': '开发',
-                'marketing': '营销',
-                'research': '调研'
-            };
-            return names[tag] || tag;
-        }
-
-        /**
-         * 渲染所有任务到对应列
-         * @param {Array} filteredTasks 过滤后的任务列表
-         */
-        function renderAllTasks(filteredTasks = null) {
-            const tasksToRender = filteredTasks || tasks;
-            
-            const columns = ['todo', 'in-progress', 'done'];
-            
-            columns.forEach(status => {
-                const column = document.getElementById(`${status}-column`);
-                const columnTasks = tasksToRender.filter(t => t.status === status);
-                
-                if (columnTasks.length === 0) {
-                    column.innerHTML = `
-                        <div class="empty-state">
-                            <div class="empty-state-icon">📭</div>
-                            <div class="empty-state-text">暂无任务</div>
-                        </div>
-                    `;
-                } else {
-                    column.innerHTML = columnTasks.map(renderTaskCard).join('');
-                }
-                
-                // 更新计数
-                const countId = status === 'in-progress' ? 'inProgressCount' : 
-                               status === 'done' ? 'doneCount' : 'todoCount';
-                document.getElementById(countId).textContent = columnTasks.length;
+        // ========== 导航点击事件 ==========
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
             });
-        }
+        });
 
-        // ==================== 搜索和筛选 ====================
-
-        let searchTerm = '';
-
-        /**
-         * 处理搜索输入
-         * @param {string} value 搜索关键词
-         */
-        function handleSearch(value) {
-            searchTerm = value.toLowerCase();
-            applyFilters();
-        }
-
-        /**
-         * 应用所有筛选条件
-         */
-        function applyFilters() {
-            const assigneeFilter = document.getElementById('assigneeFilter').value;
-            const priorityFilter = document.getElementById('priorityFilter').value;
-            
-            let filtered = tasks;
-            
-            // 搜索过滤
-            if (searchTerm) {
-                filtered = filtered.filter(t => 
-                    t.title.toLowerCase().includes(searchTerm) ||
-                    t.description.toLowerCase().includes(searchTerm)
-                );
-            }
-            
-            // 负责人过滤
-            if (assigneeFilter) {
-                filtered = filtered.filter(t => t.assignees.includes(assigneeFilter));
-            }
-            
-            // 优先级过滤
-            if (priorityFilter) {
-                filtered = filtered.filter(t => t.priority === priorityFilter);
-            }
-            
-            renderAllTasks(filtered);
-        }
-
-        // ==================== 拖拽功能 ====================
-
-        let draggedTaskId = null;
-
-        /**
-         * 拖拽开始
-         */
-        function handleDragStart(e, taskId) {
-            draggedTaskId = taskId;
-            e.target.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-        }
-
-        /**
-         * 拖拽结束
-         */
-        function handleDragEnd(e) {
-            e.target.classList.remove('dragging');
-            draggedTaskId = null;
-        }
-
-        /**
-         * 拖拽经过
-         */
-        function handleDragOver(e) {
-            e.preventDefault();
-            e.currentTarget.classList.add('drag-over');
-        }
-
-        /**
-         * 拖拽离开
-         */
-        function handleDragLeave(e) {
-            e.currentTarget.classList.remove('drag-over');
-        }
-
-        /**
-         * 拖拽放置
-         */
-        function handleDrop(e, newStatus) {
-            e.preventDefault();
-            e.currentTarget.classList.remove('drag-over');
-            
-            if (!draggedTaskId) return;
-            
-            const task = tasks.find(t => t.id === draggedTaskId);
-            
-            if (!canModifyTask(task)) {
-                showToast('您没有权限移动此任务', 'error');
-                return;
-            }
-            
-            if (task.status !== newStatus) {
-                task.status = newStatus;
-                applyFilters();
-                showToast('任务状态已更新', 'success');
-            }
-        }
-
-        // ==================== 弹窗功能 ====================
-
-        /**
-         * 打开任务详情弹窗
-         * @param {number} taskId 任务ID
-         */
-        function openTaskDetail(taskId) {
-            const task = tasks.find(t => t.id === taskId);
-            if (!task) return;
-            
-            currentTaskId = taskId;
-            const modal = document.getElementById('taskModal');
-            const modalTitle = document.getElementById('modalTitle');
-            const modalBody = document.getElementById('modalBody');
-            const modalFooter = document.getElementById('modalFooter');
-            
-            const canEdit = canModifyTask(task);
-            
-            modalTitle.textContent = '任务详情';
-            
-            const priorityNames = { high: '高', medium: '中', low: '低' };
-            const priorityColors = { high: '#fc8181', medium: '#f6ad55', low: '#63b3ed' };
-            const statusNames = { todo: '待办', 'in-progress': '进行中', done: '已完成' };
-            
-            modalBody.innerHTML = `
-                <div class="detail-section">
-                    <div class="detail-label">任务标题</div>
-                    <div class="detail-value" style="font-size: 18px; font-weight: 600;">${task.title}</div>
-                </div>
-                
-                <div class="detail-section">
-                    <div class="detail-label">任务描述</div>
-                    <div class="detail-value">${task.description}</div>
-                </div>
-                
-                <div class="detail-section">
-                    <div class="detail-label">当前状态</div>
-                    <div class="status-badges">
-                        ${['todo', 'in-progress', 'done'].map(status => `
-                            <div class="status-badge ${status} ${task.status === status ? 'current' : ''}" 
-                                 onclick="${canEdit ? `changeTaskStatus(${taskId}, '${status}')` : ''}">
-                                ${statusNames[status]}
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
-                
-                <div class="form-row">
-                    <div class="detail-section">
-                        <div class="detail-label">优先级</div>
-                        <div class="detail-value">
-                            <span style="color: ${priorityColors[task.priority]}; font-weight: 600;">
-                                ⚫ ${priorityNames[task.priority]}优先级
-                            </span>
-                        </div>
-                    </div>
-                    
-                    <div class="detail-section">
-                        <div class="detail-label">截止日期</div>
-                        <div class="detail-value ${isOverdue(task.dueDate) && task.status !== 'done' ? 'color: #fc8181' : ''}">
-                            📅 ${formatDate(task.dueDate)}
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="detail-section">
-                    <div class="detail-label">负责人</div>
-                    <div class="detail-value">${task.assignees.join('、')}</div>
-                </div>
-                
-                <div class="detail-section">
-                    <div class="detail-label">标签</div>
-                    <div class="task-tags">
-                        ${task.tags.map(tag => `<span class="task-tag tag-${tag}">${getTagName(tag)}</span>`).join('')}
-                    </div>
-                </div>
-            `;
-            
-            modalFooter.innerHTML = `
-                ${canEdit ? `<button class="btn-primary" onclick="openEditTask(${taskId})">编辑任务</button>` : ''}
-                ${currentRole === 'admin' ? `<button class="btn-danger admin-only" onclick="deleteTask(${taskId})">删除任务</button>` : ''}
-                <button class="btn-secondary" onclick="closeModal()">关闭</button>
-            `;
-            
-            modal.classList.add('active');
-        }
-
-        /**
-         * 改变任务状态
-         */
-        function changeTaskStatus(taskId, newStatus) {
-            const task = tasks.find(t => t.id === taskId);
-            if (task && task.status !== newStatus) {
-                task.status = newStatus;
-                applyFilters();
-                showToast('任务状态已更新', 'success');
-                openTaskDetail(taskId); // 刷新弹窗内容
-            }
-        }
-
-        /**
-         * 打开新建任务弹窗
-         */
-        function openCreateModal() {
-            currentTaskId = null;
-            const modal = document.getElementById('taskModal');
-            const modalTitle = document.getElementById('modalTitle');
-            const modalBody = document.getElementById('modalBody');
-            const modalFooter = document.getElementById('modalFooter');
-            
-            modalTitle.textContent = '新建任务';
-            
-            modalBody.innerHTML = getTaskFormHtml();
-            
-            modalFooter.innerHTML = `
-                <button class="btn-primary" onclick="saveTask()">保存任务</button>
-                <button class="btn-secondary" onclick="closeModal()">取消</button>
-            `;
-            
-            modal.classList.add('active');
-        }
-
-        /**
-         * 打开编辑任务弹窗
-         */
-        function openEditTask(taskId) {
-            const task = tasks.find(t => t.id === taskId);
-            if (!task) return;
-            
-            currentTaskId = taskId;
-            const modalTitle = document.getElementById('modalTitle');
-            const modalBody = document.getElementById('modalBody');
-            const modalFooter = document.getElementById('modalFooter');
-            
-            modalTitle.textContent = '编辑任务';
-            
-            modalBody.innerHTML = getTaskFormHtml(task);
-            
-            modalFooter.innerHTML = `
-                <button class="btn-primary" onclick="saveTask()">保存修改</button>
-                <button class="btn-secondary" onclick="openTaskDetail(${taskId})">取消</button>
-            `;
-        }
-
-        /**
-         * 获取任务表单HTML
-         * @param {Object} task 任务对象（编辑时）
-         */
-        function getTaskFormHtml(task = null) {
-            const today = new Date().toISOString().split('T')[0];
-            
-            return `
-                <div class="form-group">
-                    <label class="form-label">任务标题 *</label>
-                    <input type="text" class="form-input" id="taskTitle" 
-                           value="${task ? task.title : ''}" 
-                           placeholder="输入任务标题...">
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">任务描述</label>
-                    <textarea class="form-textarea" id="taskDescription" 
-                              placeholder="详细描述任务内容...">${task ? task.description : ''}</textarea>
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label">状态</label>
-                        <select class="form-select" id="taskStatus">
-                            <option value="todo" ${task && task.status === 'todo' ? 'selected' : ''}>待办</option>
-                            <option value="in-progress" ${task && task.status === 'in-progress' ? 'selected' : ''}>进行中</option>
-                            <option value="done" ${task && task.status === 'done' ? 'selected' : ''}>已完成</option>
-                        </select>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">优先级</label>
-                        <select class="form-select" id="taskPriority">
-                            <option value="high" ${task && task.priority === 'high' ? 'selected' : ''}>高优先级</option>
-                            <option value="medium" ${task && task.priority === 'medium' ? 'selected' : ''}>中优先级</option>
-                            <option value="low" ${task && task.priority === 'low' ? 'selected' : ''}>低优先级</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label">截止日期</label>
-                        <input type="date" class="form-input" id="taskDueDate"
-                               value="${task ? task.dueDate : today}">
-                    </div>
-                    
-                    <div class="form-group">
-                        <label class="form-label">负责人</label>
-                        <select class="form-select" id="taskAssignee">
-                            ${Object.keys(userColors).map(name => 
-                                `<option value="${name}" ${task && task.assignees.includes(name) ? 'selected' : ''}>${name}</option>`
-                            ).join('')}
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">标签</label>
-                    <select class="form-select" id="taskTag">
-                        <option value="design" ${task && task.tags.includes('design') ? 'selected' : ''}>设计</option>
-                        <option value="development" ${task && task.tags.includes('development') ? 'selected' : ''}>开发</option>
-                        <option value="marketing" ${task && task.tags.includes('marketing') ? 'selected' : ''}>营销</option>
-                        <option value="research" ${task && task.tags.includes('research') ? 'selected' : ''}>调研</option>
-                    </select>
-                </div>
-            `;
-        }
-
-        /**
-         * 保存任务（新建或编辑）
-         */
-        function saveTask() {
-            const title = document.getElementById('taskTitle').value.trim();
-            
-            if (!title) {
-                showToast('请输入任务标题', 'error');
-                return;
-            }
-            
-            const taskData = {
-                title: title,
-                description: document.getElementById('taskDescription').value.trim(),
-                status: document.getElementById('taskStatus').value,
-                priority: document.getElementById('taskPriority').value,
-                dueDate: document.getElementById('taskDueDate').value,
-                assignees: [document.getElementById('taskAssignee').value],
-                tags: [document.getElementById('taskTag').value]
-            };
-            
-            if (currentTaskId) {
-                // 编辑现有任务
-                const index = tasks.findIndex(t => t.id === currentTaskId);
-                if (index !== -1) {
-                    tasks[index] = { ...tasks[index], ...taskData };
-                    showToast('任务已更新', 'success');
-                }
-            } else {
-                // 新建任务
-                const newId = Math.max(...tasks.map(t => t.id), 0) + 1;
-                tasks.push({
-                    id: newId,
-                    ...taskData,
-                    createdAt: new Date().toISOString().split('T')[0]
-                });
-                showToast('任务创建成功', 'success');
-            }
-            
-            applyFilters();
-            closeModal();
-        }
-
-        /**
-         * 删除任务
-         */
-        function deleteTask(taskId) {
-            if (currentRole !== 'admin') {
-                showToast('只有管理员可以删除任务', 'error');
-                return;
-            }
-            
-            if (confirm('确定要删除此任务吗？')) {
-                tasks = tasks.filter(t => t.id !== taskId);
-                applyFilters();
-                closeModal();
-                showToast('任务已删除', 'success');
-            }
-        }
-
-        /**
-         * 关闭弹窗
-         */
-        function closeModal() {
-            const modal = document.getElementById('taskModal');
-            modal.classList.remove('active');
-            currentTaskId = null;
-        }
-
-        // 点击遮罩关闭弹窗
+        // 点击模态框外部关闭
         document.getElementById('taskModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 closeModal();
             }
         });
 
-        // ESC键关闭弹窗
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                closeModal();
+        document.getElementById('newTaskModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeNewTaskModal();
             }
-        });
-
-        // ==================== 初始化 ====================
-        
-        // 页面加载完成后渲染所有任务
-        document.addEventListener('DOMContentLoaded', function() {
-            renderAllTasks();
-            showToast('欢迎使用任务看板系统！点击右下角可切换权限角色', 'info');
         });
     </script>
 </body>
